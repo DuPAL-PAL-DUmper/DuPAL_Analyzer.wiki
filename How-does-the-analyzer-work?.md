@@ -158,6 +158,46 @@ With the full set of combinations at hand, the minimizer will give back the orig
 
 So, we'll have to make ourselves content in trying all the possible combinations of feedbacks that the PAL can produce while in-circuit.
 
+---
+
+Another issue worth mentioning is what I call **multi-step states**.
+Suppose we have the following equations that define an output in a PAL:
+
+```text
+/o18 = /i9 +
+       /i2 & /i3 & i4 & i6 & i7 & /i8 +
+       fio15 & /fio18
+
+/o15 = /i2 & i3 & i4 & i6 & i7 & /i8
+```
+
+`fio15` and `fio18` are the feedbacks from `o15` and `o18` outputs.
+
+Suppose that `fio15` is currently `true` and `fio18` is `false` (so that `/fio18` is `true`). In this condition, `/o18` is in a stable `true` condition.
+
+We now set the following inputs:
+
+```text
+i2 = false ===> /i2 = true
+i3 = true
+i4 = true
+i6 = true
+i7 = true
+i8 = false ===> /i8 = true
+i9 = true
+```
+
+And, considering the feedbacks as the remaining inputs:
+
+```text
+fio15 = true
+fio18 = false ===> /fio18 = true
+```
+
+One would say that `/o18` is going to remain `true` (as both `fio15` and `/fio18` are `true`), but what happens is that `/o15 = /i2 & i3 & i4 & i6 & i7 & /i8` becomes `true`, so `fio15` becomes `false`, making `fio15 & /fio18` false, and thus `/o18` is going to become `false` too.
+
+So, even though we started from a condition that should have given us a `true` for `/o18`, a feedback changed our conditions as an intermediate step.
+
 ### A representation of the PAL
 
 To analyze all the possible states of a PAL device we can draw a directed **graph**:
